@@ -1,0 +1,13 @@
+# pnpm settings (pnpm 11+ reads project settings from here, not package.json)
+
+# Native deps allowed to run install scripts
+onlyBuiltDependencies:
+  - esbuild
+  - lightningcss
+
+# Resilient install settings (network can be flaky)
+fetchRetries: 6
+fetchRetryMintimeout: 20000
+fetchRetryMaxtimeout: 120000
+networkConcurrency: 4
+autoInstallPeers: true
