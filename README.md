@@ -53,9 +53,11 @@ src/
 ├── components/        # Reusable UI components
 │   ├── default-layout.tsx  # App chrome (header/nav/footer) around every page
 │   ├── home.tsx
-│   └── about.tsx
+│   ├── about.tsx
+│   └── users.tsx
 ├── integrations/      # TanStack Query provider + devtools wiring
 ├── lib/
+│   ├── server/        # Server functions + middleware (baseMiddleware, auth, ServerError)
 │   ├── seo.ts         # seo() helper — builds meta/OpenGraph/Twitter tags
 │   ├── site.ts        # siteConfig + absoluteUrl() (reads VITE_SITE_URL)
 │   └── sitemap.ts     # sitemap entry registry (extend for dynamic routes)
@@ -63,6 +65,7 @@ src/
 │   ├── __root.tsx     # Root shell: <html>, SEO defaults, wraps DefaultLayout
 │   ├── index.tsx      # Home page
 │   ├── about.tsx      # About page
+│   ├── users.tsx      # Server-function demo (loader + useSuspenseQuery)
 │   ├── robots[.]txt.ts    # Dynamic /robots.txt
 │   └── sitemap[.]xml.ts    # Dynamic /sitemap.xml
 ├── test/              # Test setup + tests
@@ -125,6 +128,50 @@ On commit, `vp staged` formats and lints staged files (configured under the
 
 Set `VITE_SITE_URL` per environment so canonical links, OpenGraph URLs, and the
 sitemap use the correct origin.
+
+## Server functions (full-stack)
+
+For your own backend logic (DB queries, secrets, Cloudflare bindings), use
+**server functions** rather than hand-written `fetch` — the client calls them as
+typed RPCs and the server runs them directly, with end-to-end type safety.
+
+`@/lib/server` provides shared building blocks:
+
+- `baseMiddleware` — normalizes thrown errors so internal details never leak to
+  the client (any non-`ServerError` becomes a generic 500).
+- `authMiddleware` — resolves the current user and injects it into `context`
+  (throws 401 when unauthenticated). Wire up `resolveUser()` for your auth.
+- `ServerError` / `serverError.*` — typed errors with HTTP-like status that
+  survive serialization to the client.
+
+```ts
+// src/lib/server/users.ts
+import { createServerFn } from "@tanstack/react-start";
+import { baseMiddleware, serverError } from "@/lib/server";
+
+export const getUser = createServerFn({ method: "GET" })
+  .middleware([baseMiddleware])
+  .inputValidator((id: string) => id)
+  .handler(async ({ data: id }) => {
+    const user = await db.users.find(id); // server-only: DB / bindings / secrets
+    if (!user) throw serverError.notFound(`User ${id} not found`);
+    return user;
+  });
+```
+
+Compose into TanStack Query and prefetch in a route loader (see
+[`src/routes/users.tsx`](src/routes/users.tsx)):
+
+```ts
+export const userQuery = (id: string) =>
+  queryOptions({ queryKey: ["users", id], queryFn: () => getUser({ data: id }) });
+
+// in the route:
+loader: ({ context }) => context.queryClient.ensureQueryData(userQuery(id)),
+```
+
+**Server functions vs `fetch`**: use server functions for your own logic;
+reach for a `fetch` client only when calling a separate external API.
 
 ## Path aliases
 

@@ -5,6 +5,7 @@ import { siteConfig } from "@/lib/site";
 const navLinks = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
+  { to: "/users", label: "Users" },
 ] as const;
 
 /**

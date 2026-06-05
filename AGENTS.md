@@ -49,6 +49,11 @@ pnpm test           # run tests once
 - **SEO**: build meta tags with the `seo()` helper from `@/lib/seo`. Resolve
   absolute URLs with `absoluteUrl()` from `@/lib/site`. Add indexable pages to
   `@/lib/sitemap` (and they appear in `/sitemap.xml`).
+- **Server functions**: for your own backend logic (DB, secrets, bindings) use
+  `createServerFn` and chain `@/lib/server`'s `baseMiddleware` (unified error
+  handling) — and `authMiddleware` when auth is required. Throw `ServerError` /
+  `serverError.*` for typed, client-safe failures. Compose into TanStack Query
+  `queryOptions` and prefetch in route loaders. See `src/lib/server/users.ts`.
 - **Env vars**: only `VITE_`-prefixed vars reach the client. Document new ones in
   `.env.example`.
 
