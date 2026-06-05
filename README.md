@@ -137,6 +137,12 @@ Successful calls unwrap the default `{ code, message, data }` response envelope
 and return `data`. Use `responseMode: "envelope"` for endpoints that need the
 full envelope.
 
+A response that **is** an envelope but whose `code` is non-zero (HTTP 2xx, but a
+business failure) also throws `ApiError` — with `code`, `message`, and
+`isBusinessError === true`. Override the success code per call with
+`successCode`. Bare (non-envelope) payloads are returned as-is and never trigger
+this check.
+
 ```ts
 import { api, ApiError } from "@/lib/api";
 
@@ -152,8 +158,12 @@ const result = await api.get<User[]>("/users", { responseMode: "envelope" });
 try {
   await api.get("/users/1");
 } catch (err) {
-  if (err instanceof ApiError && err.status === 404) {
-    // handle not-found
+  if (err instanceof ApiError) {
+    if (err.isBusinessError) {
+      // HTTP 200 but envelope code !== 0 — err.code / err.message describe it
+    } else if (err.status === 404) {
+      // HTTP not-found
+    }
   }
 }
 ```

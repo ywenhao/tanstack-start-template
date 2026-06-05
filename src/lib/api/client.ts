@@ -97,6 +97,7 @@ async function request<TData>(
     body,
     timeoutMs = DEFAULT_TIMEOUT_MS,
     responseMode = "data",
+    successCode = 0,
     headers,
     signal,
     ...rest
@@ -150,6 +151,19 @@ async function request<TData>(
       status: response.status,
       url,
       body: parsed as ApiErrorBody | string | undefined,
+    });
+  }
+
+  // Business-level failure: HTTP 2xx but the envelope reports a non-success
+  // code. Only enforced when the body is an actual `{ code, message, data }`
+  // envelope — plain payloads are synthesized as success and never throw here.
+  if (isApiResponse(parsed) && parsed.code !== successCode) {
+    throw new ApiError({
+      message: parsed.message || `Request failed with code ${parsed.code}`,
+      status: response.status,
+      url,
+      code: parsed.code,
+      body: parsed as ApiErrorBody,
     });
   }
 

@@ -5,10 +5,13 @@ export function getContext() {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {
-        // Don't retry on 4xx client errors — they won't succeed on retry.
-        // Retry other failures (network, 5xx) up to twice.
+        // Don't retry on 4xx client errors or business errors (non-zero
+        // envelope code) — they won't succeed on retry. Retry other failures
+        // (network, 5xx) up to twice.
         retry: (failureCount, error) => {
-          if (error instanceof ApiError && error.isClientError) return false;
+          if (error instanceof ApiError && (error.isClientError || error.isBusinessError)) {
+            return false;
+          }
           return failureCount < 2;
         },
         staleTime: 60_000,

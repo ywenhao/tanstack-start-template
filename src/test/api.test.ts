@@ -115,4 +115,36 @@ describe("api client", () => {
 
     expect(data).toBeUndefined();
   });
+
+  it("throws ApiError when the envelope code is non-zero (business error)", async () => {
+    mockFetch(() => jsonResponse({ code: 1001, message: "Insufficient balance", data: null }));
+
+    const err = await api.get("/pay").catch((e: unknown) => e);
+
+    expect(err).toBeInstanceOf(ApiError);
+    const apiErr = err as ApiError;
+    expect(apiErr.status).toBe(200);
+    expect(apiErr.code).toBe(1001);
+    expect(apiErr.message).toBe("Insufficient balance");
+    expect(apiErr.isBusinessError).toBe(true);
+    expect(apiErr.isClientError).toBe(false);
+  });
+
+  it("does not throw on non-zero code for a bare (non-envelope) payload", async () => {
+    // A plain object that happens to have a numeric `code` but no `data` is not
+    // an envelope, so it's returned as-is rather than treated as a failure.
+    mockFetch(() => jsonResponse({ code: 1001, status: "queued" }));
+
+    const data = await api.get<{ code: number; status: string }>("/jobs");
+
+    expect(data).toEqual({ code: 1001, status: "queued" });
+  });
+
+  it("honors a custom successCode", async () => {
+    mockFetch(() => jsonResponse({ code: 200, message: "ok", data: { id: 1 } }));
+
+    const data = await api.get<{ id: number }>("/users/1", { successCode: 200 });
+
+    expect(data).toEqual({ id: 1 });
+  });
 });

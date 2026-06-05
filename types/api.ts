@@ -29,6 +29,12 @@ export interface RequestOptions extends Omit<RequestInit, "method" | "body"> {
    * full `{ code, message, data }` response.
    */
   responseMode?: ApiResponseMode;
+  /**
+   * Business `code` that signals success in the `{ code, message, data }`
+   * envelope. When the response is an envelope whose `code` differs from this,
+   * the client throws an `ApiError` (`isBusinessError`). Defaults to `0`.
+   */
+  successCode?: number;
 }
 
 export type DataRequestOptions = RequestOptions & { responseMode?: "data" };

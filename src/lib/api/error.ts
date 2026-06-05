@@ -13,6 +13,12 @@ import type { ApiErrorBody } from "#/api";
 export class ApiError extends Error {
   /** HTTP status code, or 0 for network errors / timeouts / aborts. */
   readonly status: number;
+  /**
+   * Business code from the `{ code, message, data }` envelope, when the failure
+   * was a business error (HTTP 2xx but `code !== successCode`). Undefined for
+   * HTTP/network failures.
+   */
+  readonly code: number | undefined;
   /** Parsed response body (JSON object, text, or undefined). */
   readonly body: ApiErrorBody | string | undefined;
   /** The request URL that failed. */
@@ -24,6 +30,7 @@ export class ApiError extends Error {
     message: string;
     status: number;
     url: string;
+    code?: number;
     body?: ApiErrorBody | string;
     isAbort?: boolean;
     cause?: unknown;
@@ -32,6 +39,7 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = args.status;
     this.url = args.url;
+    this.code = args.code;
     this.body = args.body;
     this.isAbort = args.isAbort ?? false;
   }
@@ -44,5 +52,13 @@ export class ApiError extends Error {
   /** True for 5xx responses (server errors). */
   get isServerError(): boolean {
     return this.status >= 500;
+  }
+
+  /**
+   * True when the request succeeded at the HTTP level (2xx) but the envelope
+   * reported a non-success `code`.
+   */
+  get isBusinessError(): boolean {
+    return this.status >= 200 && this.status < 300 && this.code !== undefined;
   }
 }
