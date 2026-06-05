@@ -56,6 +56,7 @@ src/
 │   └── about.tsx
 ├── integrations/      # TanStack Query provider + devtools wiring
 ├── lib/
+│   ├── api/           # Unified fetch wrapper (api client + ApiError)
 │   ├── seo.ts         # seo() helper — builds meta/OpenGraph/Twitter tags
 │   ├── site.ts        # siteConfig + absoluteUrl() (reads VITE_SITE_URL)
 │   └── sitemap.ts     # sitemap entry registry (extend for dynamic routes)
@@ -70,6 +71,7 @@ src/
 └── styles.css         # Tailwind entry
 types/                 # Shared type declarations (imported via the #/* alias)
 ├── index.ts           # Barrel re-export
+├── api.ts             # API request/error types
 ├── seo.ts             # SeoInput
 └── sitemap.ts         # SitemapEntry
 ```
@@ -125,6 +127,50 @@ On commit, `vp staged` formats and lints staged files (configured under the
 
 Set `VITE_SITE_URL` per environment so canonical links, OpenGraph URLs, and the
 sitemap use the correct origin.
+
+## Data fetching
+
+`@/lib/api` is a small `fetch` wrapper that centralizes the base URL, JSON
+handling, timeouts, and error handling. Every non-2xx response, network failure,
+or timeout throws a typed [`ApiError`](src/lib/api/error.ts).
+
+```ts
+import { api, ApiError } from "@/lib/api";
+
+// GET with query params → resolves to `${baseURL}/users?role=admin`
+const users = await api.get<User[]>("/users", { params: { role: "admin" } });
+
+// POST a JSON body
+const created = await api.post<User>("/users", { json: { name: "Ada" } });
+
+try {
+  await api.get("/users/1");
+} catch (err) {
+  if (err instanceof ApiError && err.status === 404) {
+    // handle not-found
+  }
+}
+```
+
+The base URL resolves to `VITE_API_BASE_URL` if set, otherwise the site origin
+(`VITE_SITE_URL`) for same-origin `/api/*` routes. Resolving to an absolute
+origin keeps the same call working during SSR, where bare paths have no origin.
+
+With **TanStack Query**, compose the client into `queryOptions`:
+
+```ts
+import { queryOptions } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+
+export const userQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["users", id],
+    queryFn: () => api.get<User>(`/users/${id}`),
+  });
+```
+
+The `QueryClient` (in `src/integrations/tanstack-query/root-provider.tsx`) is
+configured to skip retries on `ApiError` 4xx responses.
 
 ## Path aliases
 

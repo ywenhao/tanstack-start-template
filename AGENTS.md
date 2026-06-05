@@ -49,6 +49,11 @@ pnpm test           # run tests once
 - **SEO**: build meta tags with the `seo()` helper from `@/lib/seo`. Resolve
   absolute URLs with `absoluteUrl()` from `@/lib/site`. Add indexable pages to
   `@/lib/sitemap` (and they appear in `/sitemap.xml`).
+- **Data fetching**: don't call `fetch` directly. Use the `api` client from
+  `@/lib/api` (`api.get`/`post`/`put`/`patch`/`delete`) — it centralizes the base
+  URL, JSON handling, timeouts, and throws a typed `ApiError` on any failure.
+  Compose it into TanStack Query `queryOptions` for components. The base URL is
+  `VITE_API_BASE_URL` or the site origin; types live in `types/api.ts` (`#/api`).
 - **Env vars**: only `VITE_`-prefixed vars reach the client. Document new ones in
   `.env.example`.
 
