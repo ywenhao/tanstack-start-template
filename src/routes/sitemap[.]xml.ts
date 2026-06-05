@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { absoluteUrl } from "#/lib/site";
-import { getSitemapEntries } from "#/lib/sitemap";
+import { absoluteUrl } from "@/lib/site";
+import { getSitemapEntries } from "@/lib/sitemap";
 
 function escapeXml(value: string): string {
   return value

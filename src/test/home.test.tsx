@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
-import { Home } from "#/components/home";
+import { Home } from "@/components/home";
 
 describe("Home", () => {
   it("renders the welcome heading", () => {

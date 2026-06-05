@@ -18,9 +18,9 @@ triggers a code-splitting warning.
 ```tsx
 // src/routes/about.tsx
 import { createFileRoute } from "@tanstack/react-router";
-import { About } from "#/components/about";
-import { seo } from "#/lib/seo";
-import { absoluteUrl } from "#/lib/site";
+import { About } from "@/components/about";
+import { seo } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -33,6 +33,8 @@ export const Route = createFileRoute("/about")({
   component: About,
 });
 ```
+
+Use the `@/*` alias for source code and `#/*` for shared types under `types/`.
 
 ## File naming conventions
 

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { absoluteUrl } from "#/lib/site";
+import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/robots.txt")({
   server: {

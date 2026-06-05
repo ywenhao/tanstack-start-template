@@ -4,18 +4,14 @@
  * Keep this in sync with your public, indexable pages. For dynamic routes
  * (e.g. blog posts), extend `getSitemapEntries()` to fetch and append them.
  */
+import type { SitemapEntry } from "#/sitemap";
 
-export interface SitemapEntry {
-  /** Path relative to the site root, starting with "/". */
-  path: string;
-  /** ISO date string for <lastmod>. Optional. */
-  lastModified?: string;
-  changeFrequency?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
-  /** 0.0 - 1.0 */
-  priority?: number;
-}
+export type { SitemapEntry };
 
-const staticEntries: SitemapEntry[] = [{ path: "/", changeFrequency: "weekly", priority: 1.0 }];
+const staticEntries: SitemapEntry[] = [
+  { path: "/", changeFrequency: "weekly", priority: 1.0 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.8 },
+];
 
 /**
  * Return all sitemap entries. Async so you can fetch dynamic routes (CMS,

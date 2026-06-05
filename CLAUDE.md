@@ -13,7 +13,7 @@ golden rules, and the do/don't list for this project. Everything there applies.
 - Run **`pnpm check`** (format + lint + typecheck) and **`pnpm test`** before
   finishing any task.
 - Tests import from `vite-plus/test`, not `vitest`.
-- Use the `#/*` → `src/*` import alias.
+- Use the import aliases: `@/*` → `src/*` (code), `#/*` → `types/*` (shared types).
 
 ## Skills
 

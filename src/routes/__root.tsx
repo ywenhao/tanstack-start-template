@@ -5,8 +5,9 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 
 import appCss from "../styles.css?url";
-import { seo } from "#/lib/seo";
-import { absoluteUrl, siteConfig } from "#/lib/site";
+import { DefaultLayout } from "@/components/default-layout";
+import { seo } from "@/lib/seo";
+import { absoluteUrl, siteConfig } from "@/lib/site";
 
 import type { QueryClient } from "@tanstack/react-query";
 
@@ -41,7 +42,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <DefaultLayout>{children}</DefaultLayout>
         <TanStackDevtools
           config={{
             position: "bottom-right",

@@ -34,15 +34,21 @@ pnpm test           # run tests once
 
 ## Conventions
 
-- **Imports**: use the `#/*` alias for `src/*` (e.g. `import { seo } from "#/lib/seo"`).
+- **Imports**: two aliases by purpose — `@/*` → `src/*` for application code
+  (`import { seo } from "@/lib/seo"`), and `#/*` → `types/*` for shared type
+  declarations (`import type { SeoInput } from "#/seo"`). Put runtime code under
+  `src/` (`@/`); put reusable `type`/`interface` declarations under `types/` (`#/`).
+- **Layout**: `src/components/default-layout.tsx` wraps every route (from
+  `__root.tsx`) with the header/nav/footer. Add nav links via its `navLinks` array.
+  Pages render only their own content — don't re-add page chrome per route.
 - **Routes**: add files under `src/routes/`. Keep route files thin — put
   components in `src/components/` and import them, so route files only export
   `Route` (route files that export other members trigger a code-splitting warning).
 - **Server/API routes**: same file convention, add a `server.handlers` object.
   Use the `[.]` escape for literal dots in paths (e.g. `sitemap[.]xml.ts` → `/sitemap.xml`).
-- **SEO**: build meta tags with the `seo()` helper from `#/lib/seo`. Resolve
-  absolute URLs with `absoluteUrl()` from `#/lib/site`. Add indexable pages to
-  `#/lib/sitemap`.
+- **SEO**: build meta tags with the `seo()` helper from `@/lib/seo`. Resolve
+  absolute URLs with `absoluteUrl()` from `@/lib/site`. Add indexable pages to
+  `@/lib/sitemap` (and they appear in `/sitemap.xml`).
 - **Env vars**: only `VITE_`-prefixed vars reach the client. Document new ones in
   `.env.example`.
 

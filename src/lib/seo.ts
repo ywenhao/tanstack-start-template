@@ -7,17 +7,9 @@
  *     head: () => ({ meta: seo({ title: "About", description: "..." }) }),
  *   });
  */
-export interface SeoInput {
-  title: string;
-  description?: string;
-  /** Canonical, absolute URL for this page. Used by OpenGraph/Twitter. */
-  url?: string;
-  /** Absolute URL to the social share image. */
-  image?: string;
-  keywords?: string;
-  /** OpenGraph type, e.g. "website" or "article". Defaults to "website". */
-  type?: "website" | "article";
-}
+import type { SeoInput } from "#/seo";
+
+export type { SeoInput };
 
 export function seo({ title, description, url, image, keywords, type = "website" }: SeoInput) {
   const tags = [
