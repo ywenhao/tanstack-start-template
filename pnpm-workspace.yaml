@@ -4,6 +4,7 @@
 onlyBuiltDependencies:
   - esbuild
   - lightningcss
+  - workerd
 
 # Resilient install settings (network can be flaky)
 fetchRetries: 6
@@ -11,3 +12,7 @@ fetchRetryMintimeout: 20000
 fetchRetryMaxtimeout: 120000
 networkConcurrency: 4
 autoInstallPeers: true
+minimumReleaseAgeExclude:
+  - "@cloudflare/vite-plugin@1.40.0"
+  - miniflare@4.20260603.0
+  - wrangler@4.98.0

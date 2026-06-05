@@ -61,9 +61,27 @@ pnpm test           # run tests once
 - `@testing-library/jest-dom` matchers and globals are typed via `tsconfig.json`
   `types`.
 
+## Deployment (Cloudflare Workers)
+
+- Wired via `@cloudflare/vite-plugin` (in `vite.config.ts`) + `wrangler.jsonc`.
+  `pnpm build` emits `dist/client` (assets) and `dist/server` (the Worker, with a
+  generated `wrangler.json`).
+- The Worker entry is `@tanstack/react-start/server-entry` (set as `main` in
+  `wrangler.jsonc`) — don't hand-write a worker file.
+- `nodejs_compat` is required in `wrangler.jsonc`. After editing bindings there,
+  run `pnpm cf-typegen` to refresh the generated `worker-configuration.d.ts`
+  (gitignored).
+- The `cloudflare()` plugin is gated behind `!process.env.VITEST` in
+  `vite.config.ts` because it's incompatible with the jsdom test environment.
+  Keep that guard if you touch the plugin list.
+- Scripts: `pnpm deploy` (build + `wrangler deploy`), `pnpm cf-preview`
+  (build + `wrangler dev`), `pnpm cf-typegen`.
+
 ## What not to do
 
 - Don't add `.eslintrc`, `.prettierrc`, or install `eslint`/`prettier`/`vitest`.
-- Don't commit `src/routeTree.gen.ts` edits or `.vite-hooks/_/` (auto-generated).
+- Don't commit `src/routeTree.gen.ts` edits, `.vite-hooks/_/`, or
+  `worker-configuration.d.ts` (all auto-generated).
 - Don't introduce a different package manager — this repo is pnpm-only (`packageManager` is pinned).
 - Don't create unauthenticated network-exposed endpoints without flagging it.
+- Don't remove the `VITEST` guard around `cloudflare()` — it keeps `pnpm test` working.

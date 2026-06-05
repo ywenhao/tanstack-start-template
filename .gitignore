@@ -19,6 +19,9 @@ dist-ssr
 .vinxi
 .wrangler
 
+# Cloudflare Workers — generated runtime types (regenerate with `pnpm cf-typegen`)
+worker-configuration.d.ts
+
 # Framework / tooling caches
 .tanstack
 .vite

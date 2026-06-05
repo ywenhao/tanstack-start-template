@@ -4,17 +4,18 @@ A production-ready starter built on **TanStack Start** with a modern, Rust-power
 
 ## Stack
 
-| Concern         | Choice                                                      |
-| --------------- | ----------------------------------------------------------- |
-| Framework       | [TanStack Start](https://tanstack.com/start) (SSR + Router) |
-| Build tool      | [Vite 8](https://vite.dev)                                  |
-| Language        | TypeScript (strict)                                         |
-| Styling         | [Tailwind CSS v4](https://tailwindcss.com)                  |
-| Data fetching   | [TanStack Query](https://tanstack.com/query)                |
-| Lint / format   | [Vite+](https://viteplus.dev) (`vp` → Oxlint + Oxfmt)       |
-| Tests           | `vp test` (Vite+ test runner) + Testing Library + jsdom     |
-| Git hooks       | Vite+ commit hooks (`vp staged` on pre-commit)              |
-| Package manager | [pnpm](https://pnpm.io)                                     |
+| Concern         | Choice                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| Framework       | [TanStack Start](https://tanstack.com/start) (SSR + Router)                                 |
+| Build tool      | [Vite 8](https://vite.dev)                                                                  |
+| Language        | TypeScript (strict)                                                                         |
+| Styling         | [Tailwind CSS v4](https://tailwindcss.com)                                                  |
+| Data fetching   | [TanStack Query](https://tanstack.com/query)                                                |
+| Lint / format   | [Vite+](https://viteplus.dev) (`vp` → Oxlint + Oxfmt)                                       |
+| Tests           | `vp test` (Vite+ test runner) + Testing Library + jsdom                                     |
+| Git hooks       | Vite+ commit hooks (`vp staged` on pre-commit)                                              |
+| Deployment      | [Cloudflare Workers](https://workers.cloudflare.com) (`@cloudflare/vite-plugin` + Wrangler) |
+| Package manager | [pnpm](https://pnpm.io)                                                                     |
 
 ## Requirements
 
@@ -34,8 +35,11 @@ pnpm dev            # http://localhost:3000
 | Script              | Description                                        |
 | ------------------- | -------------------------------------------------- |
 | `pnpm dev`          | Start the dev server on port 3000                  |
-| `pnpm build`        | Production build (client + SSR)                    |
+| `pnpm build`        | Production build (client + Cloudflare Worker)      |
 | `pnpm preview`      | Preview the production build                       |
+| `pnpm deploy`       | Build + deploy to Cloudflare Workers               |
+| `pnpm cf-preview`   | Build + run the Worker locally (`wrangler dev`)    |
+| `pnpm cf-typegen`   | Generate `worker-configuration.d.ts` from bindings |
 | `pnpm test`         | Run tests once                                     |
 | `pnpm test:watch`   | Run tests in watch mode                            |
 | `pnpm lint`         | Lint with Oxlint (type-aware)                      |
@@ -141,16 +145,29 @@ with a `server.handlers` object — see [`src/routes/sitemap[.]xml.ts`](src/rout
 
 ## Deployment
 
-The default `pnpm build` emits an SSR handler in `dist/`. To produce a runnable
-server or platform-specific output, add a deployment adapter:
+This template is wired for **Cloudflare Workers** out of the box via
+[`@cloudflare/vite-plugin`](https://developers.cloudflare.com/workers/vite-plugin/).
+`pnpm build` produces the client assets (`dist/client`) and the Worker
+(`dist/server`, including a generated `wrangler.json`).
 
 ```bash
-pnpm dlx @tanstack/cli add nitro        # generic Node host
-pnpm dlx @tanstack/cli add cloudflare   # Cloudflare Workers
-pnpm dlx @tanstack/cli add netlify      # Netlify
+pnpm cf-typegen   # regenerate worker-configuration.d.ts (run after editing wrangler.jsonc)
+pnpm cf-preview   # build + run the Worker locally with `wrangler dev`
+pnpm deploy       # build + `wrangler deploy` to Cloudflare
 ```
 
-See the [TanStack Start hosting docs](https://tanstack.com/start/latest/docs/framework/react/hosting).
+Before the first deploy, authenticate Wrangler with your Cloudflare account
+(`pnpm dlx wrangler login`) and set the Worker `name` in
+[`wrangler.jsonc`](wrangler.jsonc). Bindings (KV, D1, R2, etc.) are declared
+there too; rerun `pnpm cf-typegen` after changing them so the `Env` type stays
+in sync.
+
+The Cloudflare plugin is skipped under the test runner (it's incompatible with
+the jsdom environment), so `pnpm test` runs without the Workers runtime.
+
+To target a different host instead, remove the `cloudflare()` plugin from
+[`vite.config.ts`](vite.config.ts) and add an adapter — see the
+[TanStack Start hosting docs](https://tanstack.com/start/latest/docs/framework/react/hosting).
 
 ## Learn more
 
