@@ -29,6 +29,7 @@ pnpm dev            # dev server on :3000
 pnpm build          # production build (client + SSR)
 pnpm check          # format + lint + typecheck (run before finishing)
 pnpm check:fix      # same, with auto-fix
+pnpm typecheck      # same, with type check
 pnpm test           # run tests once
 ```
 
