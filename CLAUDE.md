@@ -28,6 +28,7 @@ After code changes, the project must pass:
 ```bash
 pnpm check   # format + lint + typecheck
 pnpm test    # tests
+pnpm typecheck      # same, with type check
 pnpm build   # production build (for non-trivial changes)
 ```
 
