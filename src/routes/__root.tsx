@@ -10,9 +10,11 @@ import { seo } from "@/lib/seo";
 import { absoluteUrl, siteConfig } from "@/lib/site";
 
 import type { QueryClient } from "@tanstack/react-query";
+import type { createTrpcClient } from "@/lib/trpc";
 
 interface MyRouterContext {
   queryClient: QueryClient;
+  trpcClient: ReturnType<typeof createTrpcClient>;
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({

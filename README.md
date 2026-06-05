@@ -178,6 +178,40 @@ export const userQuery = (id: string) =>
 The `QueryClient` (in `src/integrations/tanstack-query/root-provider.tsx`) is
 configured to skip retries on `ApiError` 4xx responses.
 
+## tRPC
+
+The template includes a typed tRPC v11 wrapper at `@/lib/trpc`. Add procedures to
+[`src/lib/trpc/router.ts`](src/lib/trpc/router.ts), then mount
+`handleTrpcRequest` from [`src/lib/trpc/handler.ts`](src/lib/trpc/handler.ts) in
+a TanStack Start server route.
+
+```ts
+import { trpc, trpcClient } from "@/lib/trpc";
+
+const health = await trpcClient.health.query();
+
+function HealthStatus() {
+  const healthQuery = trpc.health.useQuery();
+  return healthQuery.data?.ok ? "ok" : "loading";
+}
+```
+
+Example route file:
+
+```ts
+import { createFileRoute } from "@tanstack/react-router";
+import { handleTrpcRequest } from "@/lib/trpc";
+
+export const Route = createFileRoute("/api/trpc/$")({
+  server: {
+    handlers: {
+      GET: ({ request }) => handleTrpcRequest(request),
+      POST: ({ request }) => handleTrpcRequest(request),
+    },
+  },
+});
+```
+
 ## Path aliases
 
 Two aliases, by purpose (see `imports`/`paths` in `package.json` and `tsconfig.json`):

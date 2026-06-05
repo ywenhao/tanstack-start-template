@@ -21,6 +21,7 @@ dist-ssr
 
 # Framework / tooling caches
 .tanstack
+.pnpm-store
 .vite
 .vite-plus
 .cache

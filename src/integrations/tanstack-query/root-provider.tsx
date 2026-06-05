@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { ApiError } from "@/lib/api";
+import { createTrpcClient } from "@/lib/trpc";
 
 export function getContext() {
   const queryClient = new QueryClient({
@@ -18,6 +19,7 @@ export function getContext() {
 
   return {
     queryClient,
+    trpcClient: createTrpcClient(),
   };
 }
 export default function TanstackQueryProvider() {}
