@@ -29,13 +29,33 @@ describe("api client", () => {
   });
 
   it("prefixes the base URL and parses JSON", async () => {
-    const fetchMock = mockFetch(() => jsonResponse({ id: 1, name: "Ada" }));
+    const fetchMock = mockFetch(() =>
+      jsonResponse({ code: 0, message: "ok", data: { id: 1, name: "Ada" } }),
+    );
 
     const data = await api.get<{ id: number; name: string }>("/users/1");
 
     expect(data).toEqual({ id: 1, name: "Ada" });
     const calledUrl = fetchMock.mock.calls[0]?.[0] as string;
     expect(calledUrl).toBe(`${api.baseURL}/users/1`);
+  });
+
+  it("returns the full envelope when requested", async () => {
+    mockFetch(() => jsonResponse({ code: 0, message: "ok", data: { id: 1, name: "Ada" } }));
+
+    const response = await api.get<{ id: number; name: string }>("/users/1", {
+      responseMode: "envelope",
+    });
+
+    expect(response).toEqual({ code: 0, message: "ok", data: { id: 1, name: "Ada" } });
+  });
+
+  it("treats bare JSON as data by default", async () => {
+    mockFetch(() => jsonResponse({ id: 1, name: "Ada" }));
+
+    const data = await api.get<{ id: number; name: string }>("/users/1");
+
+    expect(data).toEqual({ id: 1, name: "Ada" });
   });
 
   it("serializes query params, skipping null/undefined and expanding arrays", async () => {
@@ -88,7 +108,7 @@ describe("api client", () => {
     expect((err as ApiError).status).toBe(0);
   });
 
-  it("returns undefined for 204 No Content", async () => {
+  it("returns undefined data for 204 No Content", async () => {
     mockFetch(() => new Response(null, { status: 204 }));
 
     const data = await api.delete("/users/1");

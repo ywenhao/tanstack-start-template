@@ -1,4 +1,12 @@
-import type { ApiErrorBody, HttpMethod, QueryParams, RequestOptions } from "#/api";
+import type {
+  ApiErrorBody,
+  ApiResponse,
+  DataRequestOptions,
+  EnvelopeRequestOptions,
+  HttpMethod,
+  QueryParams,
+  RequestOptions,
+} from "#/api";
 import { siteConfig } from "@/lib/site";
 import { ApiError } from "./error";
 
@@ -57,12 +65,42 @@ function errorMessage(body: unknown, response: Response): string {
   return `Request failed with status ${response.status} ${response.statusText}`.trim();
 }
 
-async function request<T>(
+function isApiResponse(body: unknown): body is ApiResponse<unknown> {
+  return (
+    body !== null &&
+    typeof body === "object" &&
+    "code" in body &&
+    "message" in body &&
+    "data" in body &&
+    typeof (body as { code?: unknown }).code === "number" &&
+    typeof (body as { message?: unknown }).message === "string"
+  );
+}
+
+function toApiResponse<TData>(body: unknown): ApiResponse<TData> {
+  if (isApiResponse(body)) return body as ApiResponse<TData>;
+  return {
+    code: 0,
+    message: "success",
+    data: body as TData,
+  };
+}
+
+async function request<TData>(
   method: HttpMethod,
   path: string,
   options: RequestOptions = {},
-): Promise<T> {
-  const { params, json, body, timeoutMs = DEFAULT_TIMEOUT_MS, headers, signal, ...rest } = options;
+): Promise<TData | ApiResponse<TData>> {
+  const {
+    params,
+    json,
+    body,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    responseMode = "data",
+    headers,
+    signal,
+    ...rest
+  } = options;
 
   const url = resolveUrl(path, params);
 
@@ -115,19 +153,30 @@ async function request<T>(
     });
   }
 
-  return parsed as T;
+  const apiResponse = toApiResponse<TData>(parsed);
+  return responseMode === "envelope" ? apiResponse : apiResponse.data;
 }
 
 /**
  * Unified API client. All calls share the same `baseURL`, JSON handling,
  * timeout, and error translation (every failure is an {@link ApiError}).
  */
+type ApiMethod = {
+  <TData = unknown>(path: string, options: EnvelopeRequestOptions): Promise<ApiResponse<TData>>;
+  <TData = unknown>(path: string, options?: DataRequestOptions): Promise<TData>;
+};
+
+function createApiMethod(method: HttpMethod): ApiMethod {
+  return (<TData = unknown>(path: string, options?: RequestOptions) =>
+    request<TData>(method, path, options)) as ApiMethod;
+}
+
 export const api = {
-  get: <T>(path: string, options?: RequestOptions) => request<T>("GET", path, options),
-  post: <T>(path: string, options?: RequestOptions) => request<T>("POST", path, options),
-  put: <T>(path: string, options?: RequestOptions) => request<T>("PUT", path, options),
-  patch: <T>(path: string, options?: RequestOptions) => request<T>("PATCH", path, options),
-  delete: <T>(path: string, options?: RequestOptions) => request<T>("DELETE", path, options),
+  get: createApiMethod("GET"),
+  post: createApiMethod("POST"),
+  put: createApiMethod("PUT"),
+  patch: createApiMethod("PATCH"),
+  delete: createApiMethod("DELETE"),
   /** The resolved base URL, exposed for debugging/tests. */
   baseURL,
 };

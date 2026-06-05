@@ -6,6 +6,7 @@
  */
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+export type ApiResponseMode = "data" | "envelope";
 
 /** Values accepted for query-string params. Arrays repeat the key. */
 export type QueryValue = string | number | boolean | null | undefined;
@@ -23,11 +24,27 @@ export interface RequestOptions extends Omit<RequestInit, "method" | "body"> {
   body?: BodyInit | null;
   /** Abort the request after this many milliseconds. Defaults to 30000. */
   timeoutMs?: number;
+  /**
+   * Return only `data` by default. Use `"envelope"` for endpoints that need the
+   * full `{ code, message, data }` response.
+   */
+  responseMode?: ApiResponseMode;
+}
+
+export type DataRequestOptions = RequestOptions & { responseMode?: "data" };
+export type EnvelopeRequestOptions = RequestOptions & { responseMode: "envelope" };
+
+/** Default envelope for successful API responses. */
+export interface ApiResponse<TData = unknown> {
+  code: number;
+  message: string;
+  data: TData;
 }
 
 /** Shape of the error payload the API returns, when it sends JSON on failure. */
 export interface ApiErrorBody {
+  code?: number | string;
   message?: string;
-  code?: string;
+  data?: unknown;
   [key: string]: unknown;
 }

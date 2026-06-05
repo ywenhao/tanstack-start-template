@@ -133,15 +133,21 @@ sitemap use the correct origin.
 `@/lib/api` is a small `fetch` wrapper that centralizes the base URL, JSON
 handling, timeouts, and error handling. Every non-2xx response, network failure,
 or timeout throws a typed [`ApiError`](src/lib/api/error.ts).
+Successful calls unwrap the default `{ code, message, data }` response envelope
+and return `data`. Use `responseMode: "envelope"` for endpoints that need the
+full envelope.
 
 ```ts
 import { api, ApiError } from "@/lib/api";
 
-// GET with query params → resolves to `${baseURL}/users?role=admin`
+// GET with query params -> resolves to `${baseURL}/users?role=admin`
 const users = await api.get<User[]>("/users", { params: { role: "admin" } });
 
 // POST a JSON body
 const created = await api.post<User>("/users", { json: { name: "Ada" } });
+
+// Keep the full `{ code, message, data }` envelope for specific endpoints
+const result = await api.get<User[]>("/users", { responseMode: "envelope" });
 
 try {
   await api.get("/users/1");
